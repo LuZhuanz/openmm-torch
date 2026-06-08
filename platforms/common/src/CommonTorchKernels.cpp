@@ -144,6 +144,5 @@ double CommonCalcTorchForceKernel::execute(ContextImpl& context, bool includeFor
         }
         energyParamDerivs[name] += derivInputs[name].grad().item<double>();
     }
-    return energyTensor.item<double>();
+    return includeEnergy ? energyTensor.item<double>() : 0.0;
 }
-
