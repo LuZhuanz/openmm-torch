@@ -276,8 +276,9 @@ double CudaCalcTorchForceKernel::execute(ContextImpl& context, bool includeForce
         energyParamDerivs[name] += globalTensors[name].grad().item<double>();
         globalTensors[name].grad().zero_();
     }
-    // Get energy
-    const double energy = energyTensor.item<double>(); // This implicitly synchronizes the PyTorch context
+    // Getting the scalar value synchronizes with PyTorch. Avoid doing that
+    // during force-only integration steps.
+    const double energy = includeEnergy ? energyTensor.item<double>() : 0.0;
     // Pop to the PyTorch context
     CUcontext ctx;
     CHECK_RESULT(cuCtxPopCurrent(&ctx), "Failed to pop the CUDA context");
